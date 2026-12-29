@@ -61,6 +61,26 @@ form{padding:20px 16px}
 .tel{display:flex;align-items:center;gap:9px}
 .izoh{color:var(--xira);font-size:14px;margin:14px 0 0}
 #rx{margin-bottom:10px}
+#ort,.havola{border:0;background:none;color:#1857a4;font-weight:600;font-size:15px;min-height:44px;padding:0;text-align:left}
+#ort{display:block;margin:-10px 0 0}
+.karta{background:var(--karta);border-radius:14px;padding:16px;margin-bottom:14px}
+.karta label{display:block;font-weight:600;margin-bottom:6px}
+.kodq{display:flex;gap:10px}
+.kodq input{flex:1;min-width:0;height:50px;border:1px solid #858d9a;border-radius:10px;background:#fff;padding:0 13px;font-size:18px}
+.kodq button{border:0;border-radius:10px;background:var(--kok);color:#fff;font-weight:600;padding:0 22px}
+.karta .xato{margin-top:8px}
+h2.bolim{font-size:18px;font-weight:600;margin:22px 4px 8px}
+.royx{background:var(--karta);border-radius:14px;padding:0 16px;margin-bottom:14px}
+.royx>*{display:flex;width:100%;justify-content:space-between;align-items:center;gap:14px;text-align:left;border:0;background:none;padding:13px 0;min-height:64px}
+.royx>*+*{border-top:1px solid var(--chiziq)}
+.royx b{display:block;font-weight:600;overflow-wrap:anywhere}
+.royx small{color:var(--xira);font-size:14px}
+.royx strong{font-size:18px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bosh2{color:var(--xira);margin:0}
+.jadval{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:7px;margin-top:16px}
+.jadval div{border:1px solid var(--chiziq);border-radius:9px;padding:5px 2px;font-weight:600}
+.jadval small{display:block;color:var(--xira);font-weight:400;font-size:13px}
+.jadval .x{background:#fdecea;border-color:#efb8b3;color:#8f1d16}
 .natija{padding:28px 20px;text-align:center}
 .natija h2{font-size:19px;line-height:1.3;font-weight:600;margin:0}
 .natija p{margin:12px 0 0}
@@ -71,7 +91,7 @@ form{padding:20px 16px}
 .xatolar span{min-width:36px;padding:4px 8px;border-radius:8px;background:var(--fon);font-weight:600}
 @media(prefers-reduced-motion:reduce){#tola,summary svg{transition:none}}
 </style></head><body>
-<div class="bosh"><div class="ich"><h1 id="nom"></h1><div class="kim" id="kim"></div></div></div>
+<div class="bosh"><div class="ich"><button id="ort" type="button" hidden>‹ Testlarim</button><h1 id="nom"></h1><div class="kim" id="kim"></div><button class="havola" id="pdf" type="button" hidden></button></div></div>
 <div id="tez" hidden><details><summary><span><b>Tez kiritish</b><span>Qog'ozdan ko'chirish: ABCD… yoki 1A 2B…</span></span><svg width="18" height="11" fill="none" stroke="#5a6270" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m2 2 7 7 7-7"/></svg></summary>
 <div class="tezich"><textarea id="tm" aria-label="Javoblarni yozing" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCDABCD yoki 1A 2B 3C"></textarea><button class="ikki" id="tk" type="button">Javoblarni belgilash</button><div id="tx" role="status"></div></div></details></div>
 <div id="holat" hidden><div><div class="yol"><div id="tola"></div></div><div class="qator"><span id="son"></span><span id="vaqt"></span><button id="tozala" type="button"></button></div></div></div>
@@ -93,7 +113,7 @@ form{padding:20px 16px}
 var D = null, API = "https://script.google.com/macros/s/AKfycbyhfooOp3M7edBUv6SgJ9RQqi4JbHIpJ4vWxS4oIa9RKxosp5nlDAdcjd1fHkSJmQz4tg/exec?api=1";
 function chaqiruv(ok, xato) {
   var o = { withSuccessHandler: function (f) { return chaqiruv(f, xato); }, withFailureHandler: function (f) { return chaqiruv(ok, f); } };
-  ["ochish", "webTopshir", "webRoyxat"].forEach(function (nom) {
+  ["ochish", "uy", "testOch", "natijam", "pdfYubor", "webTopshir", "webRoyxat"].forEach(function (nom) {
     o[nom] = function () {
       fetch(API, { method: "POST", body: JSON.stringify({ nom: nom, args: [].slice.call(arguments) }) })
         .then(function (r) { return r.json(); }).then(ok, xato);
@@ -105,6 +125,7 @@ var google = { script: { run: chaqiruv() } };
 var el = function (x) { return document.getElementById(x); };
 var yarat = function (t, c, m) { var e = document.createElement(t); if (c) e.className = c; if (m !== undefined) e.textContent = m; return e; };
 var jav = [], tasdiq = false, band = false, tugadi = false, farq = 0, joy = "";
+var forma = document.getElementById("royxat"), S0 = null, soatId = 0;
 
 function kimYoz() { el("kim").textContent = D.p ? D.p.ism + ", " + D.p.sinf + (D.p.sinf.indexOf("-") < 0 ? "-sinf" : "") : ""; }
 
@@ -127,6 +148,14 @@ function yop(sarlavha, r) {
     if (r.keyin) q.appendChild(yarat("p", "", "Reyting va to'g'ri javoblar " + r.keyin + " dan keyin botga keladi."));
   }
   if (r.matn) q.appendChild(yarat("p", "", r.matn));
+  if (r.jav) {
+    var j = yarat("div", "jadval");
+    r.jav.forEach(function (x, i) {
+      var c = yarat("div", x[1] === 0 ? "x" : ""); c.appendChild(yarat("small", "", i + 1));
+      c.appendChild(document.createTextNode((x[0] === "-" ? "–" : x[0].toUpperCase()) + (x[2] ? " → " + x[2].toUpperCase() : ""))); j.appendChild(c);
+    });
+    q.appendChild(yarat("p", "bosh2", r.tugadi ? "Qizil: xato javob → to'g'ri javob" : "Qizil: xato javoblar")); q.appendChild(j);
+  }
   el("asos").replaceChildren(q); window.scrollTo(0, 0);
 }
 
@@ -151,13 +180,15 @@ function tanlov(id, qiymatlar, hozir) {
   });
 }
 function royxat() {
+  el("asos").replaceChildren(forma);
+  el("sinf").replaceChildren(); el("harf").replaceChildren(); el("viloyat").length = 1;
   D.hududlar.forEach(function (h) { el("viloyat").add(new Option(h, h)); });
   var p = D.p || {}, s = (p.sinf || "").split("-");
   el("ism").value = p.ism || D.ism || "";
   tanlov("sinf", D.sinflar, s[0]); tanlov("harf", D.harflar, s[1]);
   el("viloyat").value = p.viloyat || ""; el("tuman").value = p.tuman || ""; el("tel").value = (p.tel || "").slice(4); telYoz();
-  el("saqla").textContent = D.faqat ? "Saqlash" : "Saqlash va testni boshlash";
-  el("kim").textContent = D.faqat ? "O'zingiz haqingizda ma'lumot kiriting" : "Testdan oldin o'zingiz haqingizda ma'lumot kiriting";
+  el("saqla").disabled = false; el("saqla").textContent = D.faqat || D.uy ? "Saqlash" : "Saqlash va testni boshlash";
+  el("kim").textContent = D.faqat || D.uy ? "O'zingiz haqingizda ma'lumot kiriting" : "Testdan oldin o'zingiz haqingizda ma'lumot kiriting";
   el("royxat").hidden = false;
   el("tel").oninput = telYoz;
   el("royxat").addEventListener("input", function (e) {
@@ -184,6 +215,7 @@ function royxat() {
     google.script.run.withSuccessHandler(function (r) {
       if (r.xato) return qayt(r.xato);
       band = false; D.p = f; kimYoz();
+      if ((D.faqat || D.uy) && S0) return uyga();
       if (D.faqat) return yop("Ma'lumotlaringiz saqlandi", { matn: "Oynani yopib, botga qayting." });
       el("royxat").remove(); test();
     }).withFailureHandler(function () { qayt("Saqlanmadi. Internetni tekshirib, qayta bosing."); }).webRoyxat(D.t, D.u, D.s, f);
@@ -271,7 +303,8 @@ function yubor(majbur) {
   google.script.run.withSuccessHandler(function (r) {
     if (r.xato) return yop("Javob qabul qilinmadi", { matn: r.xato });
     try { localStorage.removeItem(joy); } catch (e) {}
-    r.matn = "Oynani yopishingiz mumkin.";
+    r.matn = "Natija \"Testlarim\" bo'limida saqlandi.";
+    if (r.sinov) r.matn = "";
     yop("Javobingiz qabul qilindi", r);
   }).withFailureHandler(function () {
     band = false; tasdiq = false; el("yubor").disabled = false; hisob();
@@ -286,19 +319,90 @@ function soat() {
   el("vaqt").textContent = kun ? kun + " kun qoldi" : p(Math.floor(q / 3600)) + ":" + p(Math.floor(q / 60) % 60) + ":" + p(q % 60);
   el("vaqt").className = q < 300 ? "oz" : "";
   if (!q) return yubor(true);
-  setTimeout(soat, 1000);
+  soatId = setTimeout(soat, 1000);
 }
+/* --- Bosh sahifa: kod va oldingi testlar --- */
+function ekran(nom, kim) {
+  clearTimeout(soatId); band = tasdiq = tugadi = false; jav = [];
+  ["past", "holat", "tez", "pdf", "ort"].forEach(function (x) { el(x).hidden = true; });
+  ["xabar", "tx"].forEach(function (x) { el(x).textContent = ""; });
+  el("tm").value = ""; el("yubor").disabled = false;
+  el("nom").textContent = nom; el("kim").textContent = kim || "";
+  el("asos").replaceChildren(); window.scrollTo(0, 0);
+}
+function sorov(nom, args, tayyor) {
+  var g = google.script.run.withSuccessHandler(tayyor).withFailureHandler(function () {
+    ekran("Tarix testlari"); yop("Ochilmadi", { matn: "Internetni tekshirib, qayta urinib ko'ring." }); el("ort").hidden = false;
+  });
+  g[nom].apply(null, args);
+}
+function uyga() {
+  ekran("Yuklanmoqda…");
+  var init = ""; try { init = Telegram.WebApp.initData; } catch (e) {}
+  sorov("uy", [S0 || { init: init }], function (r) { D = r; ochil(); });
+}
+function pdfTugma(t, s) {
+  var b = el("pdf"); b.hidden = false; b.disabled = false; b.textContent = "PDF'ni chatga yuborish";
+  b.onclick = function () {
+    b.disabled = true; b.textContent = "Yuborilmoqda…";
+    google.script.run.withSuccessHandler(function (r) { b.textContent = r.xato || "PDF chatga yuborildi"; })
+      .withFailureHandler(function () { b.disabled = false; b.textContent = "Yuborilmadi, qayta bosing"; }).pdfYubor(t, S0.u, s);
+  };
+}
+function eski(t) {
+  ekran("Yuklanmoqda…");
+  sorov("natijam", [t.kod, S0.u, t.s], function (r) {
+    ekran(r.nom || "Natija", t.sana); el("ort").hidden = false;
+    if (r.xato) return yop("Ochilmadi", { matn: r.xato });
+    if (t.orin) r.matn = t.jami + " qatnashchi orasida " + t.orin + "-o'rin";
+    if (r.fayl) pdfTugma(t.kod, t.s);
+    yop("Natijangiz", r);
+  });
+}
+function uyChiz() {
+  var a = el("asos"), k = yarat("form", "karta"), l = yarat("label", "", "Test kodi"), q = yarat("div", "kodq"), i = yarat("input"), b = yarat("button", "", "Ochish"), x = yarat("div", "xato");
+  k.style.padding = "16px"; l.htmlFor = i.id = "kod"; i.inputMode = "numeric"; i.maxLength = 8; i.placeholder = "Masalan, 1002"; i.autocomplete = "off"; x.setAttribute("role", "alert");
+  q.append(i, b); k.append(l, q, x); a.appendChild(k);
+  k.onsubmit = function (e) {
+    e.preventDefault(); var kod = i.value.replace(/[^0-9]/g, "");
+    if (!kod) { x.textContent = "O'qituvchi bergan kodni yozing."; return i.focus(); }
+    b.disabled = true; b.textContent = "…"; x.textContent = "";
+    var qayt = function (m) { b.disabled = false; b.textContent = "Ochish"; x.textContent = m; };
+    google.script.run.withSuccessHandler(function (r) { if (r.xato) return qayt(r.xato); D = r; ochil(); })
+      .withFailureHandler(function () { qayt("Ochilmadi. Internetni tekshiring."); }).testOch(S0, kod);
+  };
+  a.appendChild(yarat("h2", "bolim", "Oldingi testlarim"));
+  if (!D.testlar.length) { var y = yarat("div", "karta"); y.appendChild(yarat("p", "bosh2", "Hali test topshirmagansiz. Topshirgan testlaringiz shu yerda saqlanadi.")); a.appendChild(y); }
+  else {
+    var r = yarat("div", "royx");
+    D.testlar.forEach(function (t) {
+      var e = yarat(t.kod ? "button" : "div"), c = yarat("span"); if (t.kod) { e.type = "button"; e.onclick = function () { eski(t); }; }
+      c.append(yarat("b", "", t.nom), yarat("small", "", t.sana + (t.orin ? " · " + t.orin + "-o'rin" : "")));
+      e.append(c, yarat("strong", "", t.ball + "/" + t.n)); r.appendChild(e);
+    });
+    a.appendChild(r);
+  }
+  var m = yarat("button", "havola", "Ma'lumotlarimni o'zgartirish"); m.type = "button"; m.style.margin = "0 4px";
+  m.onclick = function () { ekran("Ma'lumotlarim"); el("ort").hidden = false; royxat(); }; a.appendChild(m);
+}
+el("ort").onclick = uyga;
 function ochil() {
+  ekran("");
+  if (D.s0) S0 = { u: D.u, s: D.s0 };
+  el("ort").hidden = !S0 || !!D.uy;
   farq = D.hozir - Date.now(); joy = "tarix_" + D.t + "_" + D.u;
   el("nom").textContent = D.nom; kimYoz();
+  if (D.fayl && !D.xato) pdfTugma(D.t, D.s);
   if (D.xato) yop("Test ochilmadi", { matn: D.xato });
+  else if (D.uy && D.p) uyChiz();
   else if (D.faqat || !D.p) royxat();
   else test();
 }
 el("nom").textContent = "Yuklanmoqda…";
 try { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } catch (e) {}
 var Q = new URLSearchParams(location.search);
-google.script.run.withSuccessHandler(function (r) { D = r; ochil(); })
-  .withFailureHandler(function () { el("nom").textContent = "Tarix testi"; yop("Ochilmadi", { matn: "Internetni tekshirib, oynani qayta oching." }); })
-  .ochish({ t: Q.get("t"), u: Q.get("u"), s: Q.get("s") });
+var T = Q.get("t");
+if (T && Q.get("u")) {
+  sorov(T === "uy" ? "uy" : "ochish", [T === "uy" ? { u: Q.get("u"), s: Q.get("s") } : { t: T, u: Q.get("u"), s: Q.get("s") }], function (r) { S0 = null; D = r; ochil(); });
+} else uyga();
 </script></body></html>
